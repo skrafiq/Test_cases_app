@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Rice Meal Billing Portal</title>
+  <style>
+    body { font-family: Arial; padding: 20px; background:#f5f5f5; }
+    h1 { text-align:center; }
+    input, button { padding:8px; margin:5px; }
+    table { width:100%; border-collapse: collapse; margin-top:20px; background:white; }
+    th, td { border:1px solid #ddd; padding:10px; text-align:center; }
+    th { background:#333; color:white; }
+    button { cursor:pointer; }
+    .actions button { margin:2px; }
+  </style>
+</head>
+<body>
+
+<h1>Rice Meal Billing Portal</h1>
+
+<div>
+  <input type="text" id="item" placeholder="Item Name (Rice Meal)">
+  <input type="number" id="qty" placeholder="Quantity">
+  <input type="number" id="price" placeholder="Price">
+  <button onclick="addItem()">Add</button>
+</div>
+
+<table id="billTable">
+  <thead>
+    <tr>
+      <th>Item</th>
+      <th>Quantity</th>
+      <th>Price</th>
+      <th>Total</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<h3>Total Amount: ₹ <span id="grandTotal">0</span></h3>
+
+<button onclick="printBill()">Print</button>
+
+<script>
+let data = [];
+let editIndex = -1;
+
+function addItem() {
+  const item = document.getElementById('item').value;
+  const qty = parseInt(document.getElementById('qty').value);
+  const price = parseFloat(document.getElementById('price').value);
+
+  if(!item || !qty || !price) {
+    alert('Please fill all fields');
+    return;
+  }
+
+  const total = qty * price;
+
+  if(editIndex === -1) {
+    data.push({item, qty, price, total});
+  } else {
+    data[editIndex] = {item, qty, price, total};
+    editIndex = -1;
+  }
+
+  clearInputs();
+  renderTable();
+}
+
+function renderTable() {
+  const tbody = document.querySelector('#billTable tbody');
+  tbody.innerHTML = '';
+
+  let grandTotal = 0;
+
+  data.forEach((row, index) => {
+    grandTotal += row.total;
+
+    tbody.innerHTML += `
+      <tr>
+        <td>${row.item}</td>
+        <td>${row.qty}</td>
+        <td>${row.price}</td>
+        <td>${row.total}</td>
+        <td class="actions">
+          <button onclick="editItem(${index})">Edit</button>
+          <button onclick="deleteItem(${index})">Remove</button>
+        </td>
+      </tr>
+    `;
+  });
+
+  document.getElementById('grandTotal').innerText = grandTotal;
+}
+
+function editItem(index) {
+  const row = data[index];
+  document.getElementById('item').value = row.item;
+  document.getElementById('qty').value = row.qty;
+  document.getElementById('price').value = row.price;
+  editIndex = index;
+}
+
+function deleteItem(index) {
+  if(confirm('Are you sure?')) {
+    data.splice(index,1);
+    renderTable();
+  }
+}
+
+function clearInputs() {
+  document.getElementById('item').value = '';
+  document.getElementById('qty').value = '';
+  document.getElementById('price').value = '';
+}
+
+function printBill() {
+  window.print();
+}
+</script>
+
+</body>
+</html>
